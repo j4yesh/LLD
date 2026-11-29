@@ -3,7 +3,7 @@ package Implementations;
 import java.util.List;
 import Enums.CurrentMove;
 import Statics.ShipArrangement;
-import UTILS.utils;
+import Utils.utils;
 
 public class GameBoard {
     private List<List<Character>> playerABoard;
@@ -21,9 +21,8 @@ public class GameBoard {
 
     public void assign(int playerAIdx, int playerBIdx) {
         this.setBoardsDeepClone(
-            ShipArrangement.arrangements.get(playerAIdx),
-            ShipArrangement.arrangements.get(playerBIdx)
-        );
+                ShipArrangement.arrangements.get(playerAIdx),
+                ShipArrangement.arrangements.get(playerBIdx));
     }
 
     public boolean fireAt(CurrentMove shooter, Cell target) {

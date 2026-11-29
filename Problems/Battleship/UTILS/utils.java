@@ -1,4 +1,4 @@
-package UTILS;
+package Utils;
 
 import java.util.ArrayList;
 import java.util.List;
