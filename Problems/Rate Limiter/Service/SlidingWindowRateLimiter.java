@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SlidingWindowRateLimiter extends RateLimiter{
     RateLimitConfig rateLimitConfig;
-    Map<String,Queue<Integer>> userQueue = new ConcurrentHashMap<>(); 
+    Map<String,Queue<Long>> userQueue = new ConcurrentHashMap<>(); 
 
     public SlidingWindowRateLimiter(RateLimitConfig rateLimitConfig) {
         this.rateLimitConfig = rateLimitConfig;
@@ -29,28 +29,22 @@ public class SlidingWindowRateLimiter extends RateLimiter{
         // get compute set as a single automic operation
         AtomicBoolean result = new AtomicBoolean(false);
         userQueue.compute(userId,(key,curQue)->{
-            Queue<Integer> curQ = curQue == null ? new LinkedList<>() : curQue;
-            if(curQ.isEmpty()){
-                curQ.add((int)currentTime);
-                result.set(true);
+            Queue<Long> curQ = curQue == null ? new LinkedList<>() : curQue;
+        
+            while(!curQ.isEmpty() && 
+            (currentTime-curQ.peek())>=rateLimitConfig.getWindowInSeconds()){
+                curQ.poll();
+            }   
+
+            if(curQ.size()>=rateLimitConfig.getMaxRequests()){
+                result.set(false);
                 return curQ;
             }else{
-                int leftMostTime = curQ.peek();
-
-                while(!curQ.isEmpty() && 
-                (currentTime-curQ.peek())>rateLimitConfig.getWindowInSeconds()){
-                    curQ.poll();
-                }   
-
-                if(curQ.size()==rateLimitConfig.getMaxRequests()){
-                    result.set(false);
-                    return curQ;
-                }else{
-                    curQ.add((int)currentTime);
-                    result.set(true);
-                    return curQ;
-                }
+                curQ.add(currentTime);
+                result.set(true);
+                return curQ;
             }
+            
         });
 
         System.out.println(" USER : "+userId+" Req Time "+currentTime+" Status "+result.get());        
