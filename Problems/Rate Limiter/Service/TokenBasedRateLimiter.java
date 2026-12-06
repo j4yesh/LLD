@@ -1,7 +1,15 @@
 
-import java.util.concurrent.atomic.AtomicBoolean;
+package Service;
 
-class TokenBasedRateLimiter extends RateLimiter{
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
+
+import Abstract.RateLimiter;
+import Model.RateLimitConfig;
+import Model.User;
+
+public class TokenBasedRateLimiter extends RateLimiter{
     private final RateLimitConfig rateLimitConfig;
     private final Map<String, Integer> userReqCountMap = new ConcurrentHashMap<>();
     private final Map<String, Long> userReqTimeMap = new ConcurrentHashMap<>();
@@ -42,7 +50,8 @@ class TokenBasedRateLimiter extends RateLimiter{
                     return tokensToAdd;
                 }
         });
-        
+
+        System.out.println(" USER : "+userId+" Req Time "+currentTime+" Status "+result.get());        
         return result.get();
         
     }

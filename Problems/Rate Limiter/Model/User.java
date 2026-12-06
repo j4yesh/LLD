@@ -1,5 +1,9 @@
 
-class User{
+package Model;
+
+import Enum.UserTier;
+
+public class User{
     private String userId;
     private UserTier userTier;
 
