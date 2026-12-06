@@ -1,0 +1,4 @@
+enum UserTier{
+    FREE,
+    PREMIUM
+}
