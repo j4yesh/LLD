@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1120" viewBox="0 0 1600 1120">
+  <defs>
+    <style>
+      .bg { fill: #f4f7fb; }
+      .title { font: 700 30px "Segoe UI", Arial, sans-serif; fill: #172033; }
+      .subtitle { font: 400 15px "Segoe UI", Arial, sans-serif; fill: #5b667a; }
+      .box { fill: #ffffff; stroke: #53647d; stroke-width: 2; rx: 12; }
+      .service { fill: #e8f2ff; stroke: #3974bd; }
+      .abstract { fill: #f0ebff; stroke: #7956bd; }
+      .implementation { fill: #ffffff; stroke: #53647d; }
+      .model { fill: #ecf8f2; stroke: #438669; }
+      .enum { fill: #fff5e5; stroke: #bb8537; }
+      .divider { stroke: #aab5c5; stroke-width: 1.4; }
+      .className { font: 700 18px "Segoe UI", Arial, sans-serif; fill: #172033; }
+      .stereotype { font: italic 13px "Segoe UI", Arial, sans-serif; fill: #67598b; }
+      .members { font: 14px Consolas, "Courier New", monospace; fill: #253247; }
+      .small { font: 13px "Segoe UI", Arial, sans-serif; fill: #506078; }
+      .edge { fill: none; stroke: #58677d; stroke-width: 2; }
+      .dependency { fill: none; stroke: #75839a; stroke-width: 1.8; stroke-dasharray: 7 6; }
+      .relation { font: 13px "Segoe UI", Arial, sans-serif; fill: #43516a; }
+      .inheritance { fill: #f4f7fb; stroke: #58677d; stroke-width: 2; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#58677d" stroke-width="1.5"/>
+    </marker>
+    <marker id="triangle" markerWidth="14" markerHeight="12" refX="12" refY="6" orient="auto">
+      <path d="M1 1 L12 6 L1 11 Z" class="inheritance"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1600" height="1120"/>
+  <text class="title" x="60" y="52">Rate Limiter — Class Diagram</text>
+  <text class="subtitle" x="60" y="78">Based on the current Java implementation</text>
+
+  <path class="dependency" d="M800 250 L800 330" marker-end="url(#arrow)"/>
+  <text class="relation" x="817" y="296">selects implementation by UserTier</text>
+
+  <path class="edge" d="M275 600 L275 555 L800 555 L800 500" marker-end="url(#triangle)"/>
+  <path class="edge" d="M800 600 L800 500" marker-end="url(#triangle)"/>
+  <path class="edge" d="M1325 600 L1325 555 L800 555 L800 500" marker-end="url(#triangle)"/>
+
+  <path class="dependency" d="M640 425 L530 425 L530 980 L480 980" marker-end="url(#arrow)"/>
+  <text class="relation" x="538" y="467">Serve(User)</text>
+  <path class="dependency" d="M1020 425 L1070 425 L1070 982 L1100 982" marker-end="url(#arrow)"/>
+  <text class="relation" x="1031" y="467">configuration</text>
+  <path class="dependency" d="M1090 158 L1170 158 L1170 945 L910 945" marker-end="url(#arrow)"/>
+  <text class="relation" x="1180" y="330">map key</text>
+  <path class="dependency" d="M680 158 L500 158 L500 900 L300 900" marker-end="url(#arrow)"/>
+  <text class="relation" x="510" y="330">method parameter</text>
+
+  <rect class="box service" x="540" y="100" width="520" height="150"/>
+  <text class="className" x="800" y="132" text-anchor="middle">RateLimiterService</text>
+  <line class="divider" x1="540" y1="146" x2="1060" y2="146"/>
+  <text class="members" x="560" y="171">rateLimiterMap: HashMap&lt;UserTier, RateLimiter&gt;</text>
+  <line class="divider" x1="540" y1="184" x2="1060" y2="184"/>
+  <text class="members" x="560" y="211">+ Serve(user: User): boolean</text>
+
+  <rect class="box abstract" x="640" y="330" width="380" height="170"/>
+  <text class="stereotype" x="830" y="356" text-anchor="middle">«abstract»</text>
+  <text class="className" x="830" y="382" text-anchor="middle">RateLimiter</text>
+  <line class="divider" x1="640" y1="397" x2="1020" y2="397"/>
+  <text class="members" x="660" y="424">rateLimitConfig: RateLimitConfig</text>
+  <line class="divider" x1="640" y1="439" x2="1020" y2="439"/>
+  <text class="members" x="660" y="468">+ Serve(user: User): boolean</text>
+
+  <rect class="box implementation" x="50" y="600" width="450" height="220"/>
+  <text class="className" x="275" y="634" text-anchor="middle">TokenBasedRateLimiter</text>
+  <line class="divider" x1="50" y1="649" x2="500" y2="649"/>
+  <text class="members" x="70" y="677">rateLimitConfig: RateLimitConfig</text>
+  <text class="members" x="70" y="701">userReqCountMap: Map&lt;String, Integer&gt;</text>
+  <text class="members" x="70" y="725">userReqTimeMap: Map&lt;String, Long&gt;</text>
+  <line class="divider" x1="50" y1="742" x2="500" y2="742"/>
+  <text class="members" x="70" y="773">+ Serve(user: User): boolean</text>
+
+  <rect class="box implementation" x="575" y="600" width="450" height="220"/>
+  <text class="className" x="800" y="634" text-anchor="middle">FixedWindowLimiter</text>
+  <line class="divider" x1="575" y1="649" x2="1025" y2="649"/>
+  <text class="members" x="595" y="677">rateLimitConfig: RateLimitConfig</text>
+  <text class="members" x="595" y="701">reqCount: Map&lt;String, Integer&gt;</text>
+  <text class="members" x="595" y="725">lastReq: Map&lt;String, Long&gt;</text>
+  <line class="divider" x1="575" y1="742" x2="1025" y2="742"/>
+  <text class="members" x="595" y="773">+ Serve(user: User): boolean</text>
+
+  <rect class="box implementation" x="1100" y="600" width="450" height="220"/>
+  <text class="className" x="1325" y="634" text-anchor="middle">SlidingWindowRateLimiter</text>
+  <line class="divider" x1="1100" y1="649" x2="1550" y2="649"/>
+  <text class="members" x="1120" y="677">rateLimitConfig: RateLimitConfig</text>
+  <text class="members" x="1120" y="701">userQueue: Map&lt;String, Queue&lt;Long&gt;&gt;</text>
+  <line class="divider" x1="1100" y1="742" x2="1550" y2="742"/>
+  <text class="members" x="1120" y="773">+ Serve(user: User): boolean</text>
+
+  <rect class="box model" x="120" y="900" width="360" height="180"/>
+  <text class="className" x="300" y="935" text-anchor="middle">User</text>
+  <line class="divider" x1="120" y1="950" x2="480" y2="950"/>
+  <text class="members" x="140" y="978">userId: String</text>
+  <text class="members" x="140" y="1002">userTier: UserTier</text>
+  <line class="divider" x1="120" y1="1018" x2="480" y2="1018"/>
+  <text class="members" x="140" y="1043">+ getUserId(): String</text>
+  <text class="members" x="140" y="1067">+ getUserTier(): UserTier</text>
+
+  <rect class="box enum" x="610" y="900" width="300" height="140"/>
+  <text class="stereotype" x="760" y="925" text-anchor="middle">«enum»</text>
+  <text class="className" x="760" y="950" text-anchor="middle">UserTier</text>
+  <line class="divider" x1="610" y1="962" x2="910" y2="962"/>
+  <text class="members" x="635" y="990">FREE</text>
+  <text class="members" x="635" y="1015">PREMIUM</text>
+
+  <rect class="box model" x="1100" y="900" width="380" height="180"/>
+  <text class="className" x="1290" y="935" text-anchor="middle">RateLimitConfig</text>
+  <line class="divider" x1="1100" y1="950" x2="1480" y2="950"/>
+  <text class="members" x="1120" y="978">maxRequest: int</text>
+  <text class="members" x="1120" y="1002">timeWindow: int</text>
+  <line class="divider" x1="1100" y1="1018" x2="1480" y2="1018"/>
+  <text class="members" x="1120" y="1043">+ getMaxRequests(): int</text>
+  <text class="members" x="1120" y="1067">+ getWindowInSeconds(): int</text>
+
+  <path class="edge" d="M480 978 L610 978" marker-end="url(#arrow)"/>
+  <text class="relation" x="505" y="965">has tier</text>
+</svg>

@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .diagram-title { fill: #0f172a; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+      .diagram-subtitle { fill: #475569; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; font-weight: 500; }
+      
+      .card { fill: #ffffff; stroke-width: 2; rx: 10; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.06)); }
+      .card-header { rx: 10; }
+      .card-title { fill: #ffffff; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 15px; font-weight: 700; text-anchor: middle; letter-spacing: 0.2px; }
+      .stereotype { fill: rgba(255,255,255,0.85); font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 600; text-anchor: middle; font-style: italic; }
+      
+      .member { fill: #334155; font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, monospace; font-size: 13px; font-weight: 500; }
+      .method { fill: #0369a1; font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, monospace; font-size: 13px; font-weight: 600; }
+      .divider { stroke-width: 1.5; }
+
+      .connector { stroke-width: 2.2; fill: none; stroke-linecap: round; }
+      .connector-dashed { stroke-width: 2; fill: none; stroke-dasharray: 6,5; stroke-linecap: round; }
+
+      .c-main { stroke: #d97706; }
+      .c-main-hdr { fill: #d97706; }
+      .c-mgr { stroke: #2563eb; }
+      .c-mgr-hdr { fill: #2563eb; }
+      .c-state { stroke: #059669; }
+      .c-state-hdr { fill: #059669; }
+      .c-rules { stroke: #7c3aed; }
+      .c-rules-hdr { fill: #7c3aed; }
+      .c-view { stroke: #db2777; }
+      .c-view-hdr { fill: #db2777; }
+      .c-strat { stroke: #0284c7; }
+      .c-strat-hdr { fill: #0284c7; }
+      .c-util { stroke: #64748b; }
+      .c-util-hdr { fill: #64748b; }
+    </style>
+
+    <marker id="m-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="m-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="m-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="m-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <polygon points="1 2, 13 7, 1 12" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    </marker>
+    <marker id="m-comp" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <polygon points="1 7, 7 2, 13 7, 7 12" fill="#2563eb" stroke="#2563eb" stroke-width="1"/>
+    </marker>
+  </defs>
+
+  <rect width="100%" height="100%" class="bg" />
+
+  <text x="60" y="44" class="diagram-title">Battleship Game — Encapsulated Architecture (Rules in Validator)</text>
+  <text x="60" y="66" class="diagram-subtitle">Separation of Concerns: GameBoard holds State • Validator enforces Rules • GameManager coordinates</text>
+
+  <!-- CurrentMove (Enum) -->
+  <g transform="translate(60, 100)">
+    <rect width="250" height="120" class="card c-state" />
+    <path d="M 0 10 Q 0 0 10 0 L 240 0 Q 250 0 250 10 L 250 42 L 0 42 Z" class="c-state-hdr" />
+    <text x="125" y="20" class="stereotype">&lt;&lt;enumeration&gt;&gt;</text>
+    <text x="125" y="36" class="card-title">CurrentMove</text>
+    <line x1="0" y1="42" x2="250" y2="42" stroke="#059669" class="divider" />
+    <text x="20" y="70" class="member">+ PLAYERA</text>
+    <text x="20" y="96" class="member">+ PLAYERB</text>
+  </g>
+
+  <!-- BattleShipGame -->
+  <g transform="translate(560, 95)">
+    <rect width="320" height="85" class="card c-main" />
+    <path d="M 0 10 Q 0 0 10 0 L 310 0 Q 320 0 320 10 L 320 38 L 0 38 Z" class="c-main-hdr" />
+    <text x="160" y="25" class="card-title">BattleShipGame (Driver)</text>
+    <line x1="0" y1="38" x2="320" y2="38" stroke="#d97706" class="divider" />
+    <text x="18" y="65" class="method">+ main(args: String[])$ : void</text>
+  </g>
+
+  <!-- GameManager -->
+  <g transform="translate(500, 230)">
+    <rect width="440" height="205" class="card c-mgr" />
+    <path d="M 0 10 Q 0 0 10 0 L 430 0 Q 440 0 440 10 L 440 38 L 0 38 Z" class="c-mgr-hdr" />
+    <text x="220" y="25" class="card-title">GameManager</text>
+    <line x1="0" y1="38" x2="440" y2="38" stroke="#2563eb" class="divider" />
+    
+    <text x="18" y="60" class="member">- gameBoard : GameBoard</text>
+    <text x="18" y="80" class="member">- currentMove : CurrentMove</text>
+    <text x="18" y="100" class="member">- playerA : IPlayerStrategy</text>
+    <text x="18" y="120" class="member">- playerB : IPlayerStrategy</text>
+    
+    <line x1="0" y1="130" x2="440" y2="130" stroke="#93c5fd" class="divider" />
+    
+    <text x="18" y="152" class="method">+ start() : void</text>
+    <text x="18" y="174" class="method">- arrangeShip() : void</text>
+  </g>
+
+  <!-- GameBoard -->
+  <g transform="translate(60, 480)">
+    <rect width="340" height="215" class="card c-state" />
+    <path d="M 0 10 Q 0 0 10 0 L 330 0 Q 340 0 340 10 L 340 38 L 0 38 Z" class="c-state-hdr" />
+    <text x="170" y="25" class="card-title">GameBoard (State)</text>
+    <line x1="0" y1="38" x2="340" y2="38" stroke="#059669" class="divider" />
+    
+    <text x="16" y="60" class="member">- playerABoard : List&lt;List&lt;Character&gt;&gt;</text>
+    <text x="16" y="80" class="member">- playerBBoard : List&lt;List&lt;Character&gt;&gt;</text>
+    
+    <line x1="0" y1="92" x2="340" y2="92" stroke="#a7f3d0" class="divider" />
+    
+    <text x="16" y="112" class="method">+ fireAt(shooter, target) : boolean</text>
+    <text x="16" y="132" class="method">+ hasPlayerLost(player) : boolean</text>
+    <text x="16" y="152" class="method">+ getCell(player, r, c) : char</text>
+    <text x="16" y="172" class="method">+ getRows() : int</text>
+    <text x="16" y="192" class="method">+ getCols() : int</text>
+  </g>
+
+  <!-- Validator (Owns Rules) -->
+  <g transform="translate(430, 480)">
+    <rect width="320" height="135" class="card c-rules" />
+    <path d="M 0 10 Q 0 0 10 0 L 310 0 Q 320 0 320 10 L 320 38 L 0 38 Z" class="c-rules-hdr" />
+    <text x="160" y="25" class="card-title">Validator (Rules Engine)</text>
+    <line x1="0" y1="38" x2="320" y2="38" stroke="#7c3aed" class="divider" />
+    
+    <text x="16" y="66" class="method">+ isValidA(target: Cell, b: GameBoard)$ : bool</text>
+    <text x="16" y="88" class="method">+ isValidB(target: Cell, b: GameBoard)$ : bool</text>
+    <text x="16" y="110" class="method">- isValid(target, board, targetPlayer)$ : bool</text>
+  </g>
+
+  <!-- Display -->
+  <g transform="translate(780, 480)">
+    <rect width="320" height="155" class="card c-view" />
+    <path d="M 0 10 Q 0 0 10 0 L 310 0 Q 320 0 320 10 L 320 38 L 0 38 Z" class="c-view-hdr" />
+    <text x="160" y="25" class="card-title">Display</text>
+    <line x1="0" y1="38" x2="320" y2="38" stroke="#db2777" class="divider" />
+    
+    <text x="16" y="60" class="method">+ printStr(msg: String)$ : void</text>
+    <text x="16" y="80" class="method">+ printArrangements()$ : void</text>
+    <text x="16" y="100" class="method">+ showBoardForPlayerA(b: GameBoard)$ : void</text>
+    <text x="16" y="120" class="method">+ showBoardForPlayerB(b: GameBoard)$ : void</text>
+  </g>
+
+  <!-- IPlayerStrategy (Interface) -->
+  <g transform="translate(1130, 480)">
+    <rect width="260" height="120" class="card c-strat" />
+    <path d="M 0 10 Q 0 0 10 0 L 250 0 Q 260 0 260 10 L 260 42 L 0 42 Z" class="c-strat-hdr" />
+    <text x="130" y="20" class="stereotype">&lt;&lt;interface&gt;&gt;</text>
+    <text x="130" y="36" class="card-title">IPlayerStrategy</text>
+    <line x1="0" y1="42" x2="260" y2="42" stroke="#0284c7" class="divider" />
+    
+    <text x="16" y="68" class="method">+ playMove() : Cell</text>
+    <text x="16" y="94" class="method">+ selectArrangement() : int</text>
+  </g>
+
+  <!-- ShipArrangement -->
+  <g transform="translate(60, 735)">
+    <rect width="340" height="95" class="card c-state" />
+    <path d="M 0 10 Q 0 0 10 0 L 330 0 Q 340 0 340 10 L 340 36 L 0 36 Z" class="c-state-hdr" />
+    <text x="170" y="24" class="card-title">ShipArrangement</text>
+    <line x1="0" y1="36" x2="340" y2="36" stroke="#059669" class="divider" />
+    
+    <text x="16" y="58" class="member">+ arrangements : List&lt;List&lt;List&lt;Char&gt;&gt;&gt;$</text>
+    <text x="16" y="80" class="method">- createBoard(b: char[][])$ : List</text>
+  </g>
+
+  <!-- utils -->
+  <g transform="translate(60, 855)">
+    <rect width="340" height="75" class="card c-util" />
+    <path d="M 0 10 Q 0 0 10 0 L 330 0 Q 340 0 340 10 L 340 32 L 0 32 Z" class="c-util-hdr" />
+    <text x="170" y="22" class="card-title">utils</text>
+    <line x1="0" y1="32" x2="340" y2="32" stroke="#64748b" class="divider" />
+    
+    <text x="16" y="56" class="method">+ deepCopy(board: List)$ : List</text>
+  </g>
+
+  <!-- Cell -->
+  <g transform="translate(470, 680)">
+    <rect width="240" height="110" class="card c-rules" />
+    <path d="M 0 10 Q 0 0 10 0 L 230 0 Q 240 0 240 10 L 240 34 L 0 34 Z" class="c-rules-hdr" />
+    <text x="120" y="23" class="card-title">Cell</text>
+    <line x1="0" y1="34" x2="240" y2="34" stroke="#7c3aed" class="divider" />
+    
+    <text x="16" y="58" class="member">+ row : int</text>
+    <text x="16" y="78" class="member">+ col : int</text>
+    <text x="16" y="98" class="method">+ Cell(row: int, col: int)</text>
+  </g>
+
+  <!-- HumanPlayerStrategy -->
+  <g transform="translate(1130, 680)">
+    <rect width="260" height="95" class="card c-strat" />
+    <path d="M 0 10 Q 0 0 10 0 L 250 0 Q 260 0 260 10 L 260 34 L 0 34 Z" class="c-strat-hdr" />
+    <text x="130" y="23" class="card-title">HumanPlayerStrategy</text>
+    <line x1="0" y1="34" x2="260" y2="34" stroke="#0284c7" class="divider" />
+    
+    <text x="16" y="58" class="method">+ playMove() : Cell</text>
+    <text x="16" y="78" class="method">+ selectArrangement() : int</text>
+  </g>
+
+  <!-- BotPlayerStrategy -->
+  <g transform="translate(1130, 805)">
+    <rect width="260" height="95" class="card c-strat" />
+    <path d="M 0 10 Q 0 0 10 0 L 250 0 Q 260 0 260 10 L 260 34 L 0 34 Z" class="c-strat-hdr" />
+    <text x="130" y="23" class="card-title">BotPlayerStrategy</text>
+    <line x1="0" y1="34" x2="260" y2="34" stroke="#0284c7" class="divider" />
+    
+    <text x="16" y="58" class="method">+ playMove() : Cell</text>
+    <text x="16" y="78" class="method">+ selectArrangement() : int</text>
+  </g>
+
+  <!-- CONNECTIONS -->
+  <path d="M 720 180 L 720 230" class="connector-dashed" stroke="#d97706" marker-end="url(#m-arrow)" />
+  <path d="M 500 290 L 310 210" class="connector" stroke="#2563eb" marker-end="url(#m-arrow-blue)" />
+  <path d="M 500 370 L 340 480" class="connector" stroke="#2563eb" marker-start="url(#m-comp)" />
+  <path d="M 640 435 L 610 480" class="connector-dashed" stroke="#2563eb" marker-end="url(#m-arrow-blue)" />
+  <path d="M 800 435 L 860 480" class="connector-dashed" stroke="#2563eb" marker-end="url(#m-arrow-blue)" />
+  <path d="M 940 330 L 1150 480" class="connector" stroke="#2563eb" marker-end="url(#m-arrow-blue)" />
+
+  <path d="M 230 695 L 230 735" class="connector-dashed" stroke="#059669" marker-end="url(#m-arrow-green)" />
+  <path d="M 80 695 C 40 730 40 830 80 855" class="connector-dashed" stroke="#64748b" marker-end="url(#m-arrow)" />
+
+  <path d="M 590 615 L 590 680" class="connector-dashed" stroke="#7c3aed" marker-end="url(#m-arrow)" />
+  <path d="M 430 540 L 400 540" class="connector-dashed" stroke="#7c3aed" marker-end="url(#m-arrow)" />
+  <path d="M 780 540 L 400 540" class="connector-dashed" stroke="#db2777" marker-end="url(#m-arrow)" />
+
+  <path d="M 1260 680 L 1260 600" class="connector-dashed" stroke="#0284c7" marker-end="url(#m-inherit)" />
+  <path d="M 1340 805 C 1370 750 1370 670 1340 600" class="connector-dashed" stroke="#0284c7" marker-end="url(#m-inherit)" />
+
+</svg>
