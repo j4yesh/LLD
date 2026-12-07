@@ -1,7 +1,6 @@
 
 package Service;
 
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
@@ -25,13 +24,10 @@ public class TokenBasedRateLimiter extends RateLimiter{
         // time window / req
         double refillRate = (double) rateLimitConfig.getWindowInSeconds() / rateLimitConfig.getMaxRequests();
 
-        AtomicBoolean result = new AtomicBoolean(false);
+        boolean[] result = {false};
 
 
         userReqCountMap.compute(userId,(key,existingToken)->{
-                // we need to add 1 token per refillRate minute
-                // whatever we access outside this must be final or atomic
-                // you can use the array as well
                 long lastReqTime = userReqTimeMap.getOrDefault(userId, currentTime);
                 long timeElapsed = currentTime - lastReqTime;
                 long newlyAddedToken = (long) (timeElapsed / refillRate);
@@ -43,16 +39,16 @@ public class TokenBasedRateLimiter extends RateLimiter{
                 }
 
                 if (tokensToAdd > 0) {
-                    result.set(true);
+                    result[0] = true;
                     return tokensToAdd-1;
                 } else {
-                    result.set(false);
+                    result[0] = false;
                     return tokensToAdd;
                 }
         });
 
-        System.out.println(" USER : "+userId+" Req Time "+currentTime+" Status "+result.get());        
-        return result.get();
+        System.out.println(" USER : "+userId+" Req Time "+currentTime+" Status "+result[0]);        
+        return result[0];
         
     }
 }

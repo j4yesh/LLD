@@ -5,7 +5,6 @@ import java.util.LinkedList;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import Abstract.RateLimiter;
 import Model.RateLimitConfig;
@@ -25,41 +24,41 @@ public class FixedWindowLimiter extends RateLimiter{
     public boolean Serve(User user){
         String userId = user.getUserId();
         long currentTime = System.currentTimeMillis()/1000;
-        AtomicBoolean result = new AtomicBoolean(false);
+        boolean[] result = {false};
 
         reqCount.compute(userId,(key, curReqCnt)->{
             int curCnt = curReqCnt==null?0:curReqCnt;
             Long  lastTimeReq = lastReq.getOrDefault(userId, null);
             if(rateLimitConfig.getMaxRequests()==0){
-                result.set(false);
+                result[0] = false;
                 return 0;
             }
             if(lastTimeReq == null){
                 lastReq.put(userId, currentTime);
-                result.set(true);
+                result[0] = true;
                 return 1;
             }else{
                 long timeElapsed = currentTime-lastTimeReq;
                 
                 if(timeElapsed < rateLimitConfig.getWindowInSeconds() && 
                     curCnt >= rateLimitConfig.getMaxRequests()){
-                    result.set(false);
+                    result[0] = false;
                     return curCnt;
                 }
                 if(timeElapsed < rateLimitConfig.getWindowInSeconds() && 
                     curCnt < rateLimitConfig.getMaxRequests()){
-                    result.set(true);
+                    result[0] = true;
                     return curCnt+1;
                 }
                 // if(timeElapsed > rateLimitConfig.getWindowInSeconds()){
                     lastReq.put(userId, currentTime);
-                    result.set(true);
+                    result[0] = true;
                     return 1;
                 // }
             }
         });
-        System.out.println(" USER : "+userId+" Req Time "+currentTime+" Status "+result.get());        
+        System.out.println(" USER : "+userId+" Req Time "+currentTime+" Status "+result[0]);        
 
-        return result.get();
+        return result[0];
     }
 }

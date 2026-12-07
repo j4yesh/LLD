@@ -7,7 +7,6 @@ import java.util.LinkedList;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SlidingWindowRateLimiter extends RateLimiter{
     RateLimitConfig rateLimitConfig;
@@ -27,7 +26,7 @@ public class SlidingWindowRateLimiter extends RateLimiter{
         long currentTime = System.currentTimeMillis()/1000;
         String userId = user.getUserId();
         // get compute set as a single automic operation
-        AtomicBoolean result = new AtomicBoolean(false);
+        boolean[] result = {false};
         userQueue.compute(userId,(key,curQue)->{
             Queue<Long> curQ = curQue == null ? new LinkedList<>() : curQue;
         
@@ -37,18 +36,18 @@ public class SlidingWindowRateLimiter extends RateLimiter{
             }   
 
             if(curQ.size()>=rateLimitConfig.getMaxRequests()){
-                result.set(false);
+                result[0] = false;
                 return curQ;
             }else{
                 curQ.add(currentTime);
-                result.set(true);
+                result[0] = true;
                 return curQ;
             }
             
         });
 
-        System.out.println(" USER : "+userId+" Req Time "+currentTime+" Status "+result.get());        
+        System.out.println(" USER : "+userId+" Req Time "+currentTime+" Status "+result[0]);        
 
-        return result.get();
+        return result[0];
     }
 }
