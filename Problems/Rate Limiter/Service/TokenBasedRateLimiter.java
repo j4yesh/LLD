@@ -1,12 +1,11 @@
 
 package Service;
 
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.Map;
-
 import Abstract.RateLimiter;
 import Model.RateLimitConfig;
 import Model.User;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class TokenBasedRateLimiter extends RateLimiter{
     private final RateLimitConfig rateLimitConfig;
@@ -23,10 +22,11 @@ public class TokenBasedRateLimiter extends RateLimiter{
         String userId = user.getUserId();
         // time window / req
         double refillRate = (double) rateLimitConfig.getWindowInSeconds() / rateLimitConfig.getMaxRequests();
-
+        // 60/10 = 6
         boolean[] result = {false};
 
-
+        // atomic
+        // read compute update
         userReqCountMap.compute(userId,(key,existingToken)->{
                 long lastReqTime = userReqTimeMap.getOrDefault(userId, currentTime);
                 long timeElapsed = currentTime - lastReqTime;
