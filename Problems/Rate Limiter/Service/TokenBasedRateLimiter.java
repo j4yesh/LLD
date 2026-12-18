@@ -20,34 +20,35 @@ public class TokenBasedRateLimiter extends RateLimiter{
     public boolean Serve(User user) {
         long currentTime = System.currentTimeMillis() / 1000;
         String userId = user.getUserId();
-        // time window / req
         double refillRate = (double) rateLimitConfig.getWindowInSeconds() / rateLimitConfig.getMaxRequests();
-        // 60/10 = 6
         boolean[] result = {false};
 
-        // atomic
-        // read compute update
-        userReqCountMap.compute(userId,(key,existingToken)->{
-                long lastReqTime = userReqTimeMap.getOrDefault(userId, currentTime);
-                long timeElapsed = currentTime - lastReqTime;
-                long newlyAddedToken = (long) (timeElapsed / refillRate);
-                int currentToken = existingToken==null?rateLimitConfig.getMaxRequests():existingToken; 
-                int tokensToAdd = (int) Math.min(rateLimitConfig.getMaxRequests(),currentToken+ newlyAddedToken);
-                
-                if(newlyAddedToken > 0 || userReqTimeMap.containsKey(userId)==false){
-                    userReqTimeMap.put(userId, currentTime);
-                }
+        userReqCountMap.compute(userId, (key, existingToken) -> {
+            long lastRefillTime = userReqTimeMap.getOrDefault(userId, currentTime);
+            long timeElapsed = Math.max(0, currentTime - lastRefillTime);
+            long newlyAddedToken = (long) (timeElapsed / refillRate);
 
-                if (tokensToAdd > 0) {
-                    result[0] = true;
-                    return tokensToAdd-1;
-                } else {
-                    result[0] = false;
-                    return tokensToAdd;
-                }
+            int currentToken = (existingToken == null) ? rateLimitConfig.getMaxRequests() : existingToken;
+            int updatedTokens = (int) Math.min(rateLimitConfig.getMaxRequests(), currentToken + newlyAddedToken);
+
+            if (existingToken == null || updatedTokens == rateLimitConfig.getMaxRequests()) {
+                userReqTimeMap.put(userId, currentTime);
+            } else if (newlyAddedToken > 0) {
+                // Advance only by the time spent generating tokens (preserves leftover seconds)
+                long newRefillTime = lastRefillTime + (long) (newlyAddedToken * refillRate);
+                userReqTimeMap.put(userId, newRefillTime);
+            }
+
+            if (updatedTokens > 0) {
+                result[0] = true;
+                return updatedTokens - 1;
+            } else {
+                result[0] = false;
+                return updatedTokens;
+            }
         });
 
-        System.out.println(" USER : "+userId+" Req Time "+currentTime+" Status "+result[0]);        
+        System.out.println(" USER : " + userId + " Req Time " + currentTime + " Status " + result[0]);
         return result[0];
         
     }
