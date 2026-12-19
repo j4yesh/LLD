@@ -45,11 +45,13 @@ public class MessageBroker {
     }
 
     public void subscribe(ISubscriber s,String topic){
+                createTopic(topic);
         Topic t = topics.get(topic);
         t.addSubscriber(s);
 }
 
     public void unsubscribe(ISubscriber s,String topic){
+        
         Topic t = topics.get(topic);
         t.removeSubscriber(s);
     }

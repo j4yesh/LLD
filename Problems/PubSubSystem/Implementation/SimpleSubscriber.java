@@ -24,4 +24,9 @@ public class SimpleSubscriber implements ISubscriber{
     public String getUserId(){
         return userId;
     }
+
+    public void subscribe(String t){
+        MessageBroker mb = MessageBroker.getInstance();
+        mb.subscribe(this, t);
+    }
 }

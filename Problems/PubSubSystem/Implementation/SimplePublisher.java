@@ -15,8 +15,9 @@ public class SimplePublisher implements IPublisher {
         return userId;
     }
 
-    public void publisher(Message message){
+    public void publish(Message message){
         MessageBroker mb = MessageBroker.getInstance();
         mb.publish(this, message);  
     }
+
 }
