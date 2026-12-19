@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 
-class Topic{
+public class Topic{
   private List<ISubscriber> topicSub;
   private List<Message> messages;
   private Map<String,Integer> offset;
@@ -23,6 +23,7 @@ class Topic{
     this.messages = new ArrayList<>();
     this.offset = new ConcurrentHashMap<>();
     this.topicSub=new CopyOnWriteArrayList<>();
+    this.run();
   }
   public synchronized void Publish(Message m){
     if (!m.getTopic().equals(this.name)) {
@@ -89,5 +90,9 @@ class Topic{
     topicSub.removeIf(sub -> sub.getUserId().equals(s.getUserId()));
     offset.remove(s.getUserId());
   } 
+
+    public String getName() {
+        return name;
+    }
     
 }

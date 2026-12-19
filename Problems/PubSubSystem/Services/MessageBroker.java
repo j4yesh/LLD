@@ -1,14 +1,23 @@
 package Problems.PubSubSystem.Services;
 
+import Problems.PubSubSystem.Entities.Message;
+import Problems.PubSubSystem.Interface.IPublisher;
+import Problems.PubSubSystem.Interface.ISubscriber;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Flow.Publisher;
-import java.util.concurrent.Flow.Subscriber;
+import java.util.concurrent.Executors;
 
 public class MessageBroker {
-    private Map<String,Topics> topics;
+    private Map<String,Topic> topics;
     private static volatile MessageBroker instance;
     private ExecutorService es;
+
+    private MessageBroker() {
+        topics = new ConcurrentHashMap<>();
+        es = Executors.newCachedThreadPool();
+    }
+
 
     public static MessageBroker getInstance(){
         if(instance == null){
@@ -18,24 +27,40 @@ public class MessageBroker {
                 }
             }
         }
+        // double check makes it thread safe
         return instance;
     }
 
-    public void createTopic(Topic t){
-
+    public void createTopic(String topicName){
+        topics.computeIfAbsent(topicName, (key)->{
+            Topic t = new Topic(topicName, es);
+            return t;
+        });
     }
-    public void publish(Publisher p,Topic t){
 
+    public void publish(IPublisher p,Message m){
+        createTopic(m.getTopic());
+        Topic t = topics.get(m.getTopic());
+        t.Publish(m);
     }
-    public void subscribe(Subscriber s,String topic){
 
-    }
-    public void unsubscribe(Subscriber s,String topic){
+    public void subscribe(ISubscriber s,String topic){
+        Topic t = topics.get(topic);
+        t.addSubscriber(s);
+}
 
+    public void unsubscribe(ISubscriber s,String topic){
+        Topic t = topics.get(topic);
+        t.removeSubscriber(s);
     }
-    public void setOffset(Subscriber s, int offset){
 
+    public void setOffset(ISubscriber s, String topicName, int offset){
+        Topic t = topics.get(topicName);
+        t.setOffset(s, offset);
     }
-    void shutDown()
+
+    void shutDown(){
+        es.shutdownNow();
+    }
 
 }

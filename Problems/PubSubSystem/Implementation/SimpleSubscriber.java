@@ -2,18 +2,26 @@ package Problems.PubSubSystem.Implementation;
 
 import Problems.PubSubSystem.Entities.Message;
 import Problems.PubSubSystem.Interface.ISubscriber;
-import Problems.PubSubSystem.Services.MessageBroker;
+import Problems.PubSubSystem.Services.*;
 
 public class SimpleSubscriber implements ISubscriber{
     private String userId;
+
+    public SimpleSubscriber(String userId) {
+        this.userId=userId;
+    }
+
+    
     public void onMessage(Message message){
         System.out.println(userId + " got the message \n "+message.toString());
     }
-    public void setOffset(Topic p,int offset){
-        MessageBroker mb = MessageBroker.getInstant();
-        mb.setOffset(Subscriber s, offset);
+    public void setOffset(Topic t, int offset){
+        MessageBroker mb = MessageBroker.getInstance();
+        mb.setOffset(this,t.getName(), offset);
     }
-    public void getUserId(){
+
+    @Override
+    public String getUserId(){
         return userId;
     }
 }

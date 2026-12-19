@@ -6,6 +6,12 @@ public class Message {
     private String message;
     // get need getter and setter
 
+    public Message(String publisher,String topic,String message){
+        this.publisher = publisher;
+        this.topic = topic;
+        this.message = message;
+    }
+
     @Override
     public String toString(){
         return new String("Publisher : "+this.publisher+" Topic: "+ this.topic+" Message : "+this.message);
@@ -16,7 +22,7 @@ public class Message {
     }
 
     public String getTopic() {
-        return Topic;
+        return topic;
     }
 
     public String getMessage() {

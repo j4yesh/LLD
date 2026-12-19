@@ -1,6 +1,7 @@
 package Problems.PubSubSystem.Interface;
 
 import Problems.PubSubSystem.Entities.Message;
+import Problems.PubSubSystem.Services.Topic;
 
 public interface ISubscriber {
     public void onMessage(Message message);
