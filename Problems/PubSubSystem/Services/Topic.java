@@ -35,7 +35,7 @@ class Topic{
 
   public void run(){
     Runnable task = (()->{
-        while(Thread.currentThread().isInterrupted()){
+        while(Thread.currentThread().isInterrupted()==false){
            boolean deliveredAny = false;
 
            for(ISubscriber sub : topicSub){
@@ -48,7 +48,7 @@ class Topic{
              }else{
                synchronized (this) {
                  sub.onMessage(messages.get(curOffset));
-                 curOffset++;
+                 offset.put(sub.getUserId(), curOffset+1);
                  deliveredAny = true;
                }
              }

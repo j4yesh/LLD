@@ -1,5 +1,7 @@
 package Problems.PubSubSystem.Interface;
 
+import Problems.PubSubSystem.Entities.Message;
+
 public interface ISubscriber {
     public void onMessage(Message message);
     public void setOffset(Topic p,int offset);
