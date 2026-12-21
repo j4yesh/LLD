@@ -1,15 +1,17 @@
 package Problems.PubSubSystem.Services;
 
 import Problems.PubSubSystem.Entities.Message;
+import Problems.PubSubSystem.Implementation.EventDrivenTopic;
 import Problems.PubSubSystem.Interface.IPublisher;
 import Problems.PubSubSystem.Interface.ISubscriber;
+import Problems.PubSubSystem.Interface.ITopic;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MessageBroker {
-    private Map<String,Topic> topics;
+    private Map<String,ITopic> topics;
     private static volatile MessageBroker instance;
     private ExecutorService es;
 
@@ -33,31 +35,31 @@ public class MessageBroker {
 
     public void createTopic(String topicName){
         topics.computeIfAbsent(topicName, (key)->{
-            Topic t = new Topic(topicName, es);
+            ITopic t = new EventDrivenTopic(topicName, es);
             return t;
         });
     }
 
     public void publish(IPublisher p,Message m){
         createTopic(m.getTopic());
-        Topic t = topics.get(m.getTopic());
+        ITopic t = topics.get(m.getTopic());
         t.Publish(m);
     }
 
     public void subscribe(ISubscriber s,String topic){
                 createTopic(topic);
-        Topic t = topics.get(topic);
+        ITopic t = topics.get(topic);
         t.addSubscriber(s);
 }
 
     public void unsubscribe(ISubscriber s,String topic){
         
-        Topic t = topics.get(topic);
+        ITopic t = topics.get(topic);
         t.removeSubscriber(s);
     }
 
     public void setOffset(ISubscriber s, String topicName, int offset){
-        Topic t = topics.get(topicName);
+        ITopic t = topics.get(topicName);
         t.setOffset(s, offset);
     }
 

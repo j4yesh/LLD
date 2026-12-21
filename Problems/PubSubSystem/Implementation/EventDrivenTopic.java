@@ -1,4 +1,4 @@
-  package Problems.PubSubSystem.Services;
+  package Problems.PubSubSystem.Implementation;
 
   import Problems.PubSubSystem.Entities.*;
   import Problems.PubSubSystem.Interface.*;
@@ -10,7 +10,7 @@
   import java.util.concurrent.ExecutorService;
   import java.util.concurrent.locks.ReentrantReadWriteLock;
 
-  public class Topic{
+  public class EventDrivenTopic implements ITopic{
     private List<ISubscriber> topicSub;
     private List<Message> messages;
     private Map<String,Integer> offset;
@@ -18,7 +18,7 @@
     private String name;
     private ReentrantReadWriteLock rrwl = new ReentrantReadWriteLock();
 
-    Topic(String name,ExecutorService es){
+    public EventDrivenTopic(String name,ExecutorService es){
       this.name=name;
       this.es = es;
       this.messages = new ArrayList<>();
@@ -40,6 +40,11 @@
       }
     }
 
+    // since this is EventDriven delivery system
+    // we will assign new task for each isubscriber
+    // we are strictly using synchronized for ISubscriber
+    // and securing the messages using recurrentreadwritelock
+    // which will allow the multiple reader but single writer
     void deliver(ISubscriber sub){
       Runnable task = ()->{
         synchronized (sub) {
@@ -69,12 +74,17 @@
       es.submit(task);
     }
 
+    // offset is concurrent hashmap and topicsub if copyonwritearraylist
+    // not using synchronized here
     public void addSubscriber(ISubscriber s){
       offset.put(s.getUserId(), 0);
       topicSub.add(s);
       deliver(s);
     }
 
+
+    // if the system is sending the messages to ISubscriber s
+    // we must sync its offset thats why synchronized is necessary
     public void setOffset(ISubscriber s, int offset1){
       // lets keep it simple
       synchronized (s) {
@@ -85,6 +95,10 @@
       deliver(s);
 
     }
+
+    //since the offset is concurrent hashmap
+    // and the topicSub is copyOnWriteArrayList
+    // we are not using the synchronized here
     public void removeSubscriber(ISubscriber s){
       // synchronized (s) {
         offset.remove(s.getUserId());
@@ -92,8 +106,8 @@
       // }
     } 
 
-      public String getName() {
-          return name;
-      }
+    public String getName() {
+        return name;
+    }
       
   }
