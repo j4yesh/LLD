@@ -1,8 +1,8 @@
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 //Drill 1: Atomic Claim (compareAndSet) — 2 min
 //Where it applies: Claiming a parking spot, booking a movie seat, acquiring a ride.
@@ -123,6 +123,113 @@ class Account{
             }
         } finally {
             lock1.unlock();
+        }
+    }
+}
+
+
+//1. ReentrantReadWriteLock (Read-Heavy Systems)
+//        Where it applies: In-memory Cache (LRU/LFU), Config Store, Movie Seat Availability.
+//
+//        Why: Multiple threads can read simultaneously without blocking each other, while a write gets exclusive access.
+
+class RW{
+    ReentrantReadWriteLock rrw = new ReentrantReadWriteLock();
+    String msg = "rw test";
+    public void read(){
+        try{
+            rrw.readLock().lock();
+            System.out.println(msg);
+        }finally {
+            rrw.readLock().unlock();
+        }
+    }
+    public void write(String updatedmsg){
+        try{
+            rrw.writeLock().lock();
+            msg = updatedmsg;
+        }finally {
+            rrw.writeLock().unlock();
+        }
+    }
+}
+
+//2. BlockingQueue + ExecutorService (Producer-Consumer)
+//        Where it applies: Pub-Sub / Message Broker, Async Logger, Notification Service, Task Scheduler.
+//
+//        Why: Decouples fast producers from slower consumers with built-in backpressure—put() blocks when full,
+//        take() blocks when empty.
+
+class MessageBroker{
+    BlockingQueue<String> q = new LinkedBlockingQueue<>();
+    ExecutorService es = Executors.newFixedThreadPool(4);
+
+    MessageBroker(){
+        es.submit(()->{
+           while(!Thread.currentThread().isInterrupted()){
+               String s = q.poll();
+               System.out.println(s);
+           }
+        });
+
+        es.submit(()->{
+            while(!Thread.currentThread().isInterrupted()){
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+                q.add(" test ");
+            }
+        });
+    }
+}
+
+
+//3. ScheduledExecutorService (TTL Expiry & Periodic Jobs)
+//        Where it applies: BookMyShow temporary seat locks (auto-release after 5 min), Cache TTL eviction, Token Bucket refill.
+//
+//        Why: Runs delayed or periodic cleanup without manual Thread.sleep() loops.
+
+class SeatLockRelease{
+    ScheduledExecutorService es = Executors.newScheduledThreadPool(1);
+
+    SeatLockRelease(){
+        // One-off delayed task (e.g., release unpaid seat lock after 5 mins)
+        es.schedule(() -> {
+            System.out.println(" seat lock released ");
+        }, 5, TimeUnit.MINUTES);
+    }
+}
+
+//4. Semaphore (Limiting Concurrent Access to $N$)Where it applies: Database Connection Pool,
+// Concurrent API Rate Limiter, Download Manager.Why: Caps how many threads can enter a section
+// at the same time (like a lock with $N$ permits instead of 1).
+
+class ConcurrentAPIrateLimiter{
+    Semaphore semaphore = new Semaphore(5);
+    void execute() throws InterruptedException{
+        semaphore.acquire();
+        try{
+            System.out.println(" doing something ");
+        }finally {
+            semaphore.release();
+        }
+    }
+}
+
+
+//5. lock.tryLock(timeout) (Fail-Fast / Avoid Hanging)
+//        Where it applies: Seat booking, Ride matching, Distributed-style lock simulation.
+//        Why: Instead of waiting forever on lock.lock(), a thread tries for a short window and fails
+//        cleanly if the resource is busy.
+class lockTimeout{
+    ReentrantLock lock = new ReentrantLock();
+    lockTimeout() throws InterruptedException{
+        if(lock.tryLock(500, TimeUnit.MILLISECONDS)){
+            System.out.println("Lock acquired");
+        }else{
+            System.out.println("lock timeout");
         }
     }
 }
